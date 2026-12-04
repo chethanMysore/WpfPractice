@@ -1,8 +1,10 @@
 {
   "version": 2,
-  "dgSpecHash": "oX01XWdAQR4=",
+  "dgSpecHash": "ZzbIzXPKo1I=",
   "success": true,
-  "projectFilePath": "Z:\\home\\chethan\\project-repo\\Learning\\WpfPractice\\WpfPractice.csproj",
-  "expectedPackageFiles": [],
+  "projectFilePath": "/home/chethan/project-repo/Learning/WpfPractice/WpfPractice.csproj",
+  "expectedPackageFiles": [
+    "/home/chethan/.nuget/packages/microsoft.windowsdesktop.app.ref/10.0.15/microsoft.windowsdesktop.app.ref.10.0.15.nupkg.sha512"
+  ],
   "logs": []
 }

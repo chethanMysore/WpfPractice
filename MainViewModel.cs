@@ -5,14 +5,13 @@ using System.Windows.Input;
 
 public class MainViewModel : INotifyPropertyChanged
 {
-    private string _userName = string.Empty;
-
-    public string UserName
+    private string _username = string.Empty;
+    public string Username
     {
-        get => _userName;
+        get => _username;
         set
         {
-            _userName = value;
+            _username = value;
             OnPropertyChanged();
         }
     }
@@ -24,22 +23,20 @@ public class MainViewModel : INotifyPropertyChanged
         GreetCommand = new RelayCommand(ExecuteGreet, CanExecuteGreet);
     }
 
-    // Execute only when text box is empty
-    private bool CanExecuteGreet(object? parameter)
+    public bool CanExecuteGreet(object? parameter)
     {
-        return !string.IsNullOrWhiteSpace(UserName);
+        return !string.IsNullOrWhiteSpace(Username);
     }
 
-    // Actual execution logic
-    private void ExecuteGreet(object? parameter)
+    public void ExecuteGreet(object? parameter)
     {
         string role = parameter?.ToString() ?? "User";
-        MessageBox.Show($"Hello, {UserName}! (Role: {role})");
+        MessageBox.Show($"Hello {Username}, Welcome to your role as {role}!");
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    protected void OnPropertyChanged([CallerMemberName] string? name = null)
+    public void OnPropertyChanged([CallerMemberName] string? name = null)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
