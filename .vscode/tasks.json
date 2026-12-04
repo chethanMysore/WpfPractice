@@ -24,17 +24,15 @@
         },
         {
             "label": "run-wine",
-            "command": "wine",
+            "command": "env",
             "type": "process",
             "dependsOn": "build",
             "args": [
+                "-u",
+                "DOTNET_ROOT",
+                "wine",
                 "${workspaceFolder}/bin/Debug/net10.0-windows/win-x64/WpfPractice.exe"
             ],
-            "options": {
-                "env": {
-                    "DOTNET_ROOT": "C:\\Program Files\\dotnet"
-                }
-            },
             "problemMatcher": []
         },
         {

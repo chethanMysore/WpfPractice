@@ -33,5 +33,9 @@
                         Command="{Binding GreetCommand}"
                         CommandParameter="Administrator"
                         Content="Greet Admin" />
+                <Button
+                        Padding="8,4"
+                        Command="{Binding PingSentix}"
+                        Content="Ping Sentix" />
         </StackPanel>
 </Window>
