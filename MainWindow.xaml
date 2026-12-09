@@ -10,32 +10,66 @@
         Height="450"
         WindowStartupLocation="CenterScreen"
         mc:Ignorable="d">
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                <TextBlock
-                        x:Name="CounterText"
-                        Margin="0,0,0,15"
-                        HorizontalAlignment="Center"
-                        FontSize="18"
-                        Text="Button clicked: 0 times" />
-                <Button
-                        Width="120"
-                        Height="35"
-                        Click="OnButtonClick"
-                        Content="Click Me"
-                        FontSize="14" />
-                <TextBlock Margin="0,0,0,5" Text="Enter Your Name: " />
-                <TextBox
-                        Margin="0,0,0,15"
-                        Padding="4"
-                        Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" />
-                <Button
-                        Padding="8,4"
-                        Command="{Binding GreetCommand}"
-                        CommandParameter="Administrator"
-                        Content="Greet Admin" />
-                <Button
-                        Padding="8,4"
-                        Command="{Binding PingSentix}"
-                        Content="Ping Sentix" />
-        </StackPanel>
+        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock
+                                x:Name="CounterText"
+                                Margin="0,0,0,15"
+                                HorizontalAlignment="Center"
+                                FontSize="18"
+                                Text="Button clicked: 0 times" />
+                        <Button
+                                Width="120"
+                                Height="35"
+                                Click="OnButtonClick"
+                                Content="Click Me"
+                                FontSize="14" />
+                        <TextBlock Margin="0,0,0,5" Text="Enter Your Name: " />
+                        <TextBox
+                                Margin="0,0,0,15"
+                                Padding="4"
+                                Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" />
+                        <Button
+                                Padding="8,4"
+                                Command="{Binding GreetCommand}"
+                                CommandParameter="Administrator"
+                                Content="Greet Admin" />
+                        <Button
+                                Padding="8,4"
+                                Command="{Binding PingSentix}"
+                                Content="Ping Sentix" />
+                        <Button
+                                Padding="8,4"
+                                Command="{Binding SelectImage}"
+                                Content="Select an Image" />
+                        <Border
+                                Grid.Row="1"
+                                Width="400"
+                                Height="400"
+                                Margin="0,15,0,0"
+                                Background="#F9F9F9"
+                                BorderBrush="LightGray"
+                                BorderThickness="1">
+                                <Image Source="{Binding PreviewImage}" Stretch="Uniform" />
+                        </Border>
+                        <Border
+                                Grid.Row="1"
+                                Width="400"
+                                Height="400"
+                                Margin="0,15,0,0"
+                                Background="#F9F9F9"
+                                BorderBrush="LightGray"
+                                BorderThickness="1">
+                                <Image Source="{Binding PreviewResponse}" Stretch="Uniform" />
+                        </Border>
+                        <!-- <ScrollViewer MaxHeight="100" VerticalScrollBarVisibility="Auto">
+                                <TextBlock
+                                        Width="400"
+                                        Height="400"
+                                        Margin="0,0,0,5"
+                                        Text="{Binding B64Img}"
+                                        TextWrapping="Wrap" />
+                        </ScrollViewer>-->
+                </StackPanel>
+        </ScrollViewer>
 </Window>
