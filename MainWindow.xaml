@@ -8,11 +8,114 @@
         Title="MainWindow"
         Width="800"
         Height="450"
+        BorderBrush="#D1D1D1"
+        BorderThickness="1"
+        ResizeMode="CanResizeWithGrip"
         WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
         mc:Ignorable="d">
-        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+        <WindowChrome.WindowChrome>
+                <WindowChrome
+                        CaptionHeight="32"
+                        CornerRadius="0"
+                        GlassFrameThickness="0"
+                        ResizeBorderThickness="5" />
+        </WindowChrome.WindowChrome>
+        <Window.Resources>
+                <Style x:Key="SentixButtonStyle" TargetType="Button">
+                        <Setter Property="Width" Value="46" />
+                        <Setter Property="Height" Value="32" />
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="Foreground" Value="#333333" />
+                        <!-- <Setter Property="FontFamily" Value="Segoe MDL2 Assets" /> -->
+                        <Setter Property="FontSize" Value="10" />
+                        <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+                        <Setter Property="Template">
+                                <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}">
+                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                        </ControlTemplate>
+                                </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#E5E5E5" />
+                                </Trigger>
+                        </Style.Triggers>
+                </Style>
+                <Style
+                        x:Key="CloseButtonStyle"
+                        BasedOn="{StaticResource SentixButtonStyle}"
+                        TargetType="Button">
+                        <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#E81123" />
+                                        <Setter Property="Foreground" Value="White" />
+                                </Trigger>
+                        </Style.Triggers>
+                </Style>
+                <!--  Reusable Vector Icon Geometries  -->
+                <Geometry x:Key="MinimizeIcon">M 0,5 L 10,5</Geometry>
+                <Geometry x:Key="MaximizeIcon">M 0,0 L 10,0 L 10,10 L 0,10 Z</Geometry>
+                <Geometry x:Key="RestoreIcon">M 2,0 L 10,0 L 10,8 M 0,2 L 8,2 L 8,10 L 0,10 Z</Geometry>
+                <Geometry x:Key="CloseIcon">M 0,0 L 10,10 M 10,0 L 0,10</Geometry>
+        </Window.Resources>
+        <!--  Root Grid (Handles maximized padding bug)  -->
+        <Grid x:Name="RootGrid" Background="White">
+                <Grid.RowDefinitions>
+                        <!--  Custom Title Bar Row  -->
+                        <RowDefinition Height="32" />
+                        <!--  Main Window Content  -->
+                        <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!--  Title Bar  -->
+                <Grid Grid.Row="0" Background="#F3F3F3">
                         <TextBlock
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="12"
+                                Foreground="#333333"
+                                Text="My Windows 10 App" />
+                        <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                                <!--  Minimize  -->
+                                <Button Click="Minimize_Click" Style="{StaticResource SentixButtonStyle}">
+                                        <Path
+                                                Width="10"
+                                                Height="10"
+                                                Data="{StaticResource MinimizeIcon}"
+                                                Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                StrokeThickness="1" />
+                                </Button>
+
+                                <!--  Maximize / Restore  -->
+                                <Button Click="Maximize_Click" Style="{StaticResource SentixButtonStyle}">
+                                        <Path
+                                                x:Name="MaxRestoreIcon"
+                                                Width="10"
+                                                Height="10"
+                                                Data="{StaticResource MaximizeIcon}"
+                                                Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                StrokeThickness="1" />
+                                </Button>
+
+                                <!--  Close  -->
+                                <Button Click="Close_Click" Style="{StaticResource CloseButtonStyle}">
+                                        <Path
+                                                Width="10"
+                                                Height="10"
+                                                Data="{StaticResource CloseIcon}"
+                                                Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                StrokeThickness="1" />
+                                </Button>
+                        </StackPanel>
+                </Grid>
+                <Grid Grid.Row="1">
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <!-- <TextBlock
                                 x:Name="CounterText"
                                 Margin="0,0,0,15"
                                 HorizontalAlignment="Center"
@@ -33,36 +136,56 @@
                                 Padding="8,4"
                                 Command="{Binding GreetCommand}"
                                 CommandParameter="Administrator"
-                                Content="Greet Admin" />
-                        <Button
-                                Padding="8,4"
-                                Command="{Binding PingSentix}"
-                                Content="Ping Sentix" />
-                        <Button
-                                Padding="8,4"
-                                Command="{Binding SelectImage}"
-                                Content="Select an Image" />
-                        <Border
-                                Grid.Row="1"
-                                Width="400"
-                                Height="400"
-                                Margin="0,15,0,0"
-                                Background="#F9F9F9"
-                                BorderBrush="LightGray"
-                                BorderThickness="1">
-                                <Image Source="{Binding PreviewImage}" Stretch="Uniform" />
-                        </Border>
-                        <Border
-                                Grid.Row="1"
-                                Width="400"
-                                Height="400"
-                                Margin="0,15,0,0"
-                                Background="#F9F9F9"
-                                BorderBrush="LightGray"
-                                BorderThickness="1">
-                                <Image Source="{Binding PreviewResponse}" Stretch="Uniform" />
-                        </Border>
-                        <!-- <ScrollViewer MaxHeight="100" VerticalScrollBarVisibility="Auto">
+                                Content="Greet Admin" />-->
+                                        <Button
+                                                Padding="8,4"
+                                                Command="{Binding PingSentix}"
+                                                Content="Ping Sentix"
+                                                Style="{StaticResource SentixButtonStyle}" />
+                                        <ProgressBar
+                                                Height="20"
+                                                Margin="0,15,0,0"
+                                                IsIndeterminate="{Binding ShowLoader}"
+                                                Visibility="{Binding ShowLoader, Converter={StaticResource BoolToVis}}" />
+                                        <Button
+                                                Padding="8,4"
+                                                Command="{Binding SelectImage}"
+                                                Content="Select an Image"
+                                                Style="{StaticResource SentixButtonStyle}" />
+                                        <Grid>
+                                                <Grid.RowDefinitions>
+                                                        <RowDefinition Height="Auto" />
+                                                        <RowDefinition Height="*" />
+                                                        <RowDefinition Height="150" />
+                                                </Grid.RowDefinitions>
+                                                <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="150" />
+                                                        <ColumnDefinition Width="150" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border
+                                                        Grid.Row="1"
+                                                        Grid.Column="0"
+                                                        Margin="5"
+                                                        Background="#F9F9F9"
+                                                        BorderBrush="LightGray"
+                                                        BorderThickness="1"
+                                                        Visibility="{Binding ShowPreviewImg, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                                                        <Image Source="{Binding PreviewImage}" Stretch="Uniform" />
+                                                </Border>
+                                                <Border
+                                                        Grid.Row="1"
+                                                        Grid.Column="1"
+                                                        Margin="5"
+                                                        Background="#F9F9F9"
+                                                        BorderBrush="LightGray"
+                                                        BorderThickness="1"
+                                                        Visibility="{Binding ShowPreviewImg, Converter={StaticResource BoolToVis}}">
+                                                        <Image Source="{Binding PreviewResponse}" Stretch="Uniform" />
+                                                </Border>
+                                        </Grid>
+
+
+                                        <!-- <ScrollViewer MaxHeight="100" VerticalScrollBarVisibility="Auto">
                                 <TextBlock
                                         Width="400"
                                         Height="400"
@@ -70,6 +193,8 @@
                                         Text="{Binding B64Img}"
                                         TextWrapping="Wrap" />
                         </ScrollViewer>-->
-                </StackPanel>
-        </ScrollViewer>
+                                </StackPanel>
+                        </ScrollViewer>
+                </Grid>
+        </Grid>
 </Window>

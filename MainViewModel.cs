@@ -20,16 +20,48 @@ public class MainViewModel : INotifyPropertyChanged
                 ?? throw new InvalidOperationException("ApiBaseUrl is missing in App Config.")
         ),
     };
-    private string _username = string.Empty;
+
+    // private string _username = string.Empty;
+    // public string Username
+    // {
+    //     get => _username;
+    //     set
+    //     {
+    //         _username = value;
+    //         OnPropertyChanged();
+    //     }
+    // }
+
+    private bool _showLoader = false;
+    private bool _showPreviewImg = false;
+    private bool _showPreviewRes = false;
     private ImageSource? _previewImg;
     private ImageSource? _previewRes;
     private string? _b64Img;
-    public string Username
+    public bool ShowLoader
     {
-        get => _username;
+        get => _showLoader;
         set
         {
-            _username = value;
+            _showLoader = value;
+            OnPropertyChanged();
+        }
+    }
+    public bool ShowPreviewImg
+    {
+        get => _showPreviewImg;
+        set
+        {
+            _showPreviewImg = value;
+            OnPropertyChanged();
+        }
+    }
+    public bool ShowPreviewRes
+    {
+        get => _showPreviewRes;
+        set
+        {
+            _showPreviewRes = value;
             OnPropertyChanged();
         }
     }
@@ -103,35 +135,35 @@ public class MainViewModel : INotifyPropertyChanged
         return Convert.ToBase64String(imgBytes);
     }
 
-    public ICommand GreetCommand { get; }
+    // public ICommand GreetCommand { get; }
     public ICommand PingSentix { get; }
     public ICommand SelectImage { get; }
 
     public MainViewModel()
     {
-        GreetCommand = new RelayCommand(ExecuteGreet, CanExecuteGreet);
+        // GreetCommand = new RelayCommand(ExecuteGreet, CanExecuteGreet);
         PingSentix = new RelayCommand(ExecutePingSentix, CanExecutePingSentix);
         SelectImage = new RelayCommand(ExecuteSelectImage, CanExecuteSelectImage);
     }
 
-    public bool CanExecuteGreet(object? parameter)
-    {
-        return !string.IsNullOrWhiteSpace(Username);
-    }
+    // public bool CanExecuteGreet(object? parameter)
+    // {
+    //     return !string.IsNullOrWhiteSpace(Username);
+    // }
+    // public void ExecuteGreet(object? parameter)
+    // {
+    //     string role = parameter?.ToString() ?? "User";
+    //     MessageBox.Show($"Hello {Username}, Welcome to your role as {role}!");
+    // }
 
     public bool CanExecutePingSentix(object? parameter)
     {
         return true;
     }
 
-    public void ExecuteGreet(object? parameter)
-    {
-        string role = parameter?.ToString() ?? "User";
-        MessageBox.Show($"Hello {Username}, Welcome to your role as {role}!");
-    }
-
     public async void ExecutePingSentix(object? parameter)
     {
+        ShowLoader = true;
         try
         {
             var res = await _httpClient.GetFromJsonAsync<PlainResponse>("");
@@ -140,6 +172,10 @@ public class MainViewModel : INotifyPropertyChanged
         catch (HttpRequestException ex)
         {
             MessageBox.Show($"Error connecting to Sentix - {ex.Message}");
+        }
+        finally
+        {
+            ShowLoader = false;
         }
     }
 
@@ -163,6 +199,8 @@ public class MainViewModel : INotifyPropertyChanged
                 string? selectedFilePth = openFileDialog.FileName;
                 if (!string.IsNullOrWhiteSpace(selectedFilePth))
                 {
+                    ShowLoader = true;
+                    ShowPreviewImg = true;
                     PreviewImage = CreateBitmapImgFromFile(selectedFilePth);
                     B64Img = ConvertToBase64(PreviewImage as BitmapImage);
 
@@ -179,6 +217,7 @@ public class MainViewModel : INotifyPropertyChanged
                         req
                     );
                     res.EnsureSuccessStatusCode();
+                    ShowPreviewRes = true;
 
                     var result = await res.Content.ReadFromJsonAsync<EdgeBoundaryResponse>();
                     if (result == null)
@@ -201,6 +240,10 @@ public class MainViewModel : INotifyPropertyChanged
         catch (Exception ex)
         {
             MessageBox.Show($"Error loading image - {ex.Message}");
+        }
+        finally
+        {
+            ShowLoader = false;
         }
     }
 

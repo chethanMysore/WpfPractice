@@ -1,4 +1,5 @@
 ﻿using System.Windows;
+using System.Windows.Media;
 
 namespace WpfPractice
 {
@@ -12,10 +13,34 @@ namespace WpfPractice
             DataContext = new MainViewModel();
         }
 
-        private void OnButtonClick(object sender, RoutedEventArgs e)
+        // private void OnButtonClick(object sender, RoutedEventArgs e)
+        // {
+        //     _count++;
+        //     CounterText.Text = $"Button clicked: {_count} times";
+        // }
+        private void MainWindow_StateChanged(object sender, EventArgs e)
         {
-            _count++;
-            CounterText.Text = $"Button clicked: {_count} times";
+            if (WindowState == WindowState.Maximized)
+            {
+                RootGrid.Margin = new Thickness(7);
+                MaxRestoreIcon.Data = (Geometry)FindResource("RestoreIcon");
+            }
+            else
+            {
+                RootGrid.Margin = new Thickness(0);
+                MaxRestoreIcon.Data = (Geometry)FindResource("MaximizeIcon");
+            }
         }
+
+        private void Minimize_Click(object sender, RoutedEventArgs e) =>
+            WindowState = WindowState.Minimized;
+
+        private void Maximize_Click(object sender, RoutedEventArgs e)
+        {
+            WindowState =
+                WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+        }
+
+        private void Close_Click(object sender, RoutedEventArgs e) => Close();
     }
 }
