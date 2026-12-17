@@ -8,7 +8,6 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using Microsoft.VisualBasic;
 using Microsoft.Win32;
 
 public class MainViewModel : INotifyPropertyChanged
@@ -31,13 +30,22 @@ public class MainViewModel : INotifyPropertyChanged
     //         OnPropertyChanged();
     //     }
     // }
-
+    private WindowState _windowState = WindowState.Normal;
     private bool _showLoader = false;
     private bool _showPreviewImg = false;
     private bool _showPreviewRes = false;
     private ImageSource? _previewImg;
     private ImageSource? _previewRes;
     private string? _b64Img;
+    public WindowState WinState
+    {
+        get => _windowState;
+        set
+        {
+            _windowState = value;
+            OnPropertyChanged();
+        }
+    }
     public bool ShowLoader
     {
         get => _showLoader;
@@ -136,14 +144,20 @@ public class MainViewModel : INotifyPropertyChanged
     }
 
     // public ICommand GreetCommand { get; }
+    public ICommand MaximizeWindow { get; }
+    public ICommand MinimizeWindow { get; }
+    public ICommand CloseWindow { get; }
     public ICommand PingSentix { get; }
     public ICommand SelectImage { get; }
 
     public MainViewModel()
     {
         // GreetCommand = new RelayCommand(ExecuteGreet, CanExecuteGreet);
-        PingSentix = new RelayCommand(ExecutePingSentix, CanExecutePingSentix);
-        SelectImage = new RelayCommand(ExecuteSelectImage, CanExecuteSelectImage);
+        MaximizeWindow = new RelayCommand(ExecuteMaximizeWindow);
+        MinimizeWindow = new RelayCommand(ExecuteMinimizeWindow);
+        CloseWindow = new RelayCommand(ExecuteCloseWindow);
+        PingSentix = new RelayCommand(ExecutePingSentix);
+        SelectImage = new RelayCommand(ExecuteSelectImage);
     }
 
     // public bool CanExecuteGreet(object? parameter)
@@ -156,10 +170,25 @@ public class MainViewModel : INotifyPropertyChanged
     //     MessageBox.Show($"Hello {Username}, Welcome to your role as {role}!");
     // }
 
-    public bool CanExecutePingSentix(object? parameter)
+    public void ExecuteMaximizeWindow(object? parameter)
     {
-        return true;
+        Console.WriteLine(
+            $"Inside ExecuteMaximizeWindow and current WindowState={WinState.ToString()}"
+        );
+        WinState = WinState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
     }
+
+    public void ExecuteMinimizeWindow(object? parameter)
+    {
+        WinState = WindowState.Minimized;
+    }
+
+    public void ExecuteCloseWindow(object? parameter) => OnRequestClose();
+
+    // public bool CanExecutePingSentix(object? parameter)
+    // {
+    //     return true;
+    // }
 
     public async void ExecutePingSentix(object? parameter)
     {
@@ -179,10 +208,10 @@ public class MainViewModel : INotifyPropertyChanged
         }
     }
 
-    public bool CanExecuteSelectImage(object? parameter)
-    {
-        return true;
-    }
+    // public bool CanExecuteSelectImage(object? parameter)
+    // {
+    //     return true;
+    // }
 
     public async void ExecuteSelectImage(object? parameter)
     {
@@ -245,6 +274,13 @@ public class MainViewModel : INotifyPropertyChanged
         {
             ShowLoader = false;
         }
+    }
+
+    public event Action? RequestClose;
+
+    public void OnRequestClose()
+    {
+        RequestClose?.Invoke();
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

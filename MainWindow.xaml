@@ -12,6 +12,7 @@
         BorderThickness="1"
         ResizeMode="CanResizeWithGrip"
         WindowStartupLocation="CenterScreen"
+        WindowState="{Binding WinState, Mode=TwoWay}"
         WindowStyle="None"
         mc:Ignorable="d">
         <WindowChrome.WindowChrome>
@@ -22,7 +23,7 @@
                         ResizeBorderThickness="5" />
         </WindowChrome.WindowChrome>
         <Window.Resources>
-                <Style x:Key="SentixButtonStyle" TargetType="Button">
+                <Style x:Key="SentixMenuButtonStyle" TargetType="Button">
                         <Setter Property="Width" Value="46" />
                         <Setter Property="Height" Value="32" />
                         <Setter Property="Background" Value="Transparent" />
@@ -47,12 +48,43 @@
                 </Style>
                 <Style
                         x:Key="CloseButtonStyle"
-                        BasedOn="{StaticResource SentixButtonStyle}"
+                        BasedOn="{StaticResource SentixMenuButtonStyle}"
                         TargetType="Button">
                         <Style.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
                                         <Setter Property="Background" Value="#E81123" />
                                         <Setter Property="Foreground" Value="White" />
+                                </Trigger>
+                        </Style.Triggers>
+                </Style>
+                <Style x:Key="SentixButtonStyle" TargetType="Button">
+                        <Setter Property="Width" Value="Auto" />
+                        <Setter Property="Height" Value="Auto" />
+                        <Setter Property="Background" Value="#4755b6" />
+                        <Setter Property="Foreground" Value="#ffffff" />
+                        <Setter Property="FontSize" Value="24" />
+                        <Setter Property="BorderThickness" Value="0" />
+                        <Setter Property="Padding" Value="12,6" />
+                        <Setter Property="Margin" Value="0,15,0,0" />
+                        <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+                        <Setter Property="Template">
+                                <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                                <Border
+                                                        Background="{TemplateBinding Background}"
+                                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                                        CornerRadius="8">
+                                                        <ContentPresenter
+                                                                Margin="{TemplateBinding Padding}"
+                                                                HorizontalAlignment="Center"
+                                                                VerticalAlignment="Center" />
+                                                </Border>
+                                        </ControlTemplate>
+                                </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#290055" />
                                 </Trigger>
                         </Style.Triggers>
                 </Style>
@@ -63,7 +95,7 @@
                 <Geometry x:Key="CloseIcon">M 0,0 L 10,10 M 10,0 L 0,10</Geometry>
         </Window.Resources>
         <!--  Root Grid (Handles maximized padding bug)  -->
-        <Grid x:Name="RootGrid" Background="White">
+        <Grid Background="#7446b2">
                 <Grid.RowDefinitions>
                         <!--  Custom Title Bar Row  -->
                         <RowDefinition Height="32" />
@@ -81,7 +113,7 @@
                                 Text="My Windows 10 App" />
                         <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
                                 <!--  Minimize  -->
-                                <Button Click="Minimize_Click" Style="{StaticResource SentixButtonStyle}">
+                                <Button Command="{Binding MinimizeWindow}" Style="{StaticResource SentixMenuButtonStyle}">
                                         <Path
                                                 Width="10"
                                                 Height="10"
@@ -91,18 +123,29 @@
                                 </Button>
 
                                 <!--  Maximize / Restore  -->
-                                <Button Click="Maximize_Click" Style="{StaticResource SentixButtonStyle}">
+                                <Button Command="{Binding MaximizeWindow}" Style="{StaticResource SentixMenuButtonStyle}">
                                         <Path
-                                                x:Name="MaxRestoreIcon"
                                                 Width="10"
                                                 Height="10"
-                                                Data="{StaticResource MaximizeIcon}"
                                                 Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                StrokeThickness="1" />
+                                                StrokeThickness="1">
+                                                <Path.Style>
+                                                        <Style TargetType="Path">
+                                                                <!--  When Window is Normal  -->
+                                                                <Setter Property="Data" Value="{StaticResource MaximizeIcon}" />
+                                                                <Style.Triggers>
+                                                                        <!--  Switch When Window State is Changed  -->
+                                                                        <DataTrigger Binding="{Binding WinState}" Value="{x:Static WindowState.Maximized}">
+                                                                                <Setter Property="Data" Value="{StaticResource RestoreIcon}" />
+                                                                        </DataTrigger>
+                                                                </Style.Triggers>
+                                                        </Style>
+                                                </Path.Style>
+                                        </Path>
                                 </Button>
 
                                 <!--  Close  -->
-                                <Button Click="Close_Click" Style="{StaticResource CloseButtonStyle}">
+                                <Button Command="{Binding CloseWindow}" Style="{StaticResource CloseButtonStyle}">
                                         <Path
                                                 Width="10"
                                                 Height="10"
@@ -138,7 +181,6 @@
                                 CommandParameter="Administrator"
                                 Content="Greet Admin" />-->
                                         <Button
-                                                Padding="8,4"
                                                 Command="{Binding PingSentix}"
                                                 Content="Ping Sentix"
                                                 Style="{StaticResource SentixButtonStyle}" />
@@ -148,7 +190,6 @@
                                                 IsIndeterminate="{Binding ShowLoader}"
                                                 Visibility="{Binding ShowLoader, Converter={StaticResource BoolToVis}}" />
                                         <Button
-                                                Padding="8,4"
                                                 Command="{Binding SelectImage}"
                                                 Content="Select an Image"
                                                 Style="{StaticResource SentixButtonStyle}" />
